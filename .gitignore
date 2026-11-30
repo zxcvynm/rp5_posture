@@ -1,0 +1,16 @@
+# Code only: docs stay local.
+*.md
+
+# Models and data are large; share them outside git (e.g. GitHub Releases).
+models/
+datasets/
+*.pt
+*.onnx
+runs/
+
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+*.jpg
+*.png

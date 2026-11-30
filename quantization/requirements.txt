@@ -1,0 +1,11 @@
+# Quantization tools (export, PTQ, evaluation). Everything runs on the CPU.
+# The CPU build of PyTorch keeps the install small and cannot use a GPU.
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch
+torchvision
+ultralytics>=8.3
+onnx>=1.16
+onnxslim
+onnxruntime>=1.17
+pycocotools
+numpy

@@ -1,0 +1,5 @@
+# Raspberry Pi runtime. Create the venv with --system-site-packages so the
+# system Pillow (used to draw Hangul) is visible.
+onnxruntime>=1.17
+opencv-python>=4.8
+numpy
