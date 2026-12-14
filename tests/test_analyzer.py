@@ -45,15 +45,15 @@ def test_front_upright_is_good():
 
 def test_front_shoulder_tilt():
     pts = dict(FRONT_UPRIGHT)
-    pts[L_SHOULDER] = (400, 260 + 160 * tan(15))
+    pts[L_SHOULDER] = (400, 260 + 160 * tan(20))
     r = PostureAnalyzer().analyze(kpts(pts))
-    assert r.metrics["shoulder_tilt"] == pytest.approx(15, abs=0.5)
+    assert r.metrics["shoulder_tilt"] == pytest.approx(20, abs=0.5)
     assert Issue.SHOULDER_TILT in r.issues
 
 
 def test_front_head_tilt():
     pts = dict(FRONT_UPRIGHT)
-    pts[L_EAR] = (355, 150 + 70 * tan(20))
+    pts[L_EAR] = (355, 150 + 70 * tan(28))
     r = PostureAnalyzer().analyze(kpts(pts))
     assert Issue.HEAD_TILT in r.issues
     assert Issue.SHOULDER_TILT not in r.issues
@@ -165,3 +165,12 @@ def test_monitor_needs_persistence_and_tolerates_flicker():
     assert mon.update(good, 4.0) == [Issue.SHOULDER_TILT]  # absent 1.0 s < 1.5 s
     assert mon.update(None, 4.6) == []  # absent 1.6 s -> cleared
     assert mon.update(bad, 5.0) == []  # starts counting again from zero
+
+
+def test_faces_camera():
+    a = PostureAnalyzer()
+    assert a.faces_camera(kpts(FRONT_UPRIGHT))
+    assert not a.faces_camera(kpts(FRONT_UPRIGHT, low=[R_EYE]))  # turned away: one eye hidden
+    profile = dict(FRONT_UPRIGHT)
+    profile[NOSE] = (250, 160)  # nose outside the eyes
+    assert not a.faces_camera(kpts(profile))

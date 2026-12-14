@@ -62,15 +62,15 @@ MESSAGES_EN = {
 class Thresholds:
     min_keypoint_conf: float = 0.5
     # Front view, absolute, in degrees from horizontal / vertical.
-    shoulder_tilt_deg: float = 10.0
-    head_tilt_deg: float = 15.0
-    torso_lean_deg: float = 10.0
+    shoulder_tilt_deg: float = 6.0  # upright at a desk measured 0-2 deg
+    head_tilt_deg: float = 8.0  # upright measured 0-6 deg
+    torso_lean_deg: float = 8.0
     # Front view, relative to the calibrated baseline.
-    neck_drop_ratio: float = 0.75  # neck height / baseline below this -> forward head
-    too_close_ratio: float = 1.25  # shoulder width / baseline above this -> too close
+    neck_drop_ratio: float = 0.85  # neck height / baseline below this -> forward head
+    too_close_ratio: float = 1.15  # shoulder width / baseline above this -> too close
     # Side view, degrees from vertical, positive = toward the direction faced.
     forward_head_deg: float = 25.0
-    slouch_deg: float = 20.0
+    slouch_deg: float = 15.0  # measured on a Pi 5 session: upright 2-10 deg, slouched 13-29 deg
     # Auto view: shoulder width / neck height at or above this means front view.
     front_view_min_ratio: float = 1.0
 
@@ -150,6 +150,15 @@ class PostureAnalyzer:
         return None
 
     # -- public ------------------------------------------------------------
+    def faces_camera(self, keypoints) -> bool:
+        """Both eyes visible with the nose between them: looking at the camera.
+        Calibration only uses such frames, so turning away does not spoil it."""
+        k = np.asarray(keypoints, dtype=np.float64).reshape(-1, 3)
+        if not self._ok(k, L_EYE, R_EYE, NOSE, L_SHOULDER, R_SHOULDER):
+            return False
+        lo, hi = sorted((k[L_EYE, 0], k[R_EYE, 0]))
+        return lo < k[NOSE, 0] < hi
+
     def detect_view(self, k: np.ndarray) -> str:
         both = self._ok(k, L_SHOULDER, R_SHOULDER)
         if not both:

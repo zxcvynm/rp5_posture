@@ -73,6 +73,32 @@ class TextRenderer:
     def unicode(self) -> bool:
         return self.font is not None
 
+    def text_width(self, text: str) -> float:
+        if self.font is not None:
+            return self.font.getlength(text)
+        return cv2.getTextSize(text, cv2.FONT_HERSHEY_SIMPLEX, self.size / 30, 2)[0][0]
+
+    def wrap(self, text: str, max_width: float) -> list:
+        """Break text into lines no wider than max_width pixels (on spaces,
+        or between characters for a word that is too long by itself)."""
+        lines, line = [], ""
+        for word in text.split():
+            candidate = f"{line} {word}".strip()
+            if self.text_width(candidate) <= max_width:
+                line = candidate
+                continue
+            if line:
+                lines.append(line)
+            line = ""
+            for ch in word:  # a single word wider than the line
+                if self.text_width(line + ch) > max_width and line:
+                    lines.append(line)
+                    line = ""
+                line += ch
+        if line:
+            lines.append(line)
+        return lines
+
     def draw(self, image: np.ndarray, lines: Sequence[Tuple[str, Color]],
              origin: Tuple[int, int] = (10, 10)) -> np.ndarray:
         if not lines:
